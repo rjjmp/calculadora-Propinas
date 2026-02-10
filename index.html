@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="Imagenes/favicon-32x32.png" type="image/png">
+<link rel="stylesheet" href="estilo.css">
+
+<title>Calculadora de Propinas</title>
+</head>
+
+<body>
+
+<header>
+    <img src="Imagenes/logo.svg" alt="Logo Splitter" id="logo">
+</header>
+
+<main id="card">
+
+<section id="formulario">
+
+    <label for="bill">Factura</label>
+    <section class="campo">
+        <img src="Imagenes/icon-dollar.svg" alt="">
+        <input type="number" id="bill" placeholder="0">
+    </section>
+
+    <label>Seleccionar el Consejo %</label>
+    <section id="tips">
+        <button data-tip="5">5%</button>
+        <button data-tip="10">10%</button>
+        <button data-tip="15">15%</button>
+        <button data-tip="25">25%</button>
+        <button data-tip="50">50%</button>
+        <input type="number" id="custom-tip" placeholder="Custom">
+    </section>
+
+    <label for="people">
+        Número de personas
+        <span id="error">No puede ser cero</span>
+    </label>
+
+    <section class="campo">
+        <img src="Imagenes/icon-person.svg" alt="">
+        <input type="number" id="people" placeholder="1">
+    </section>
+
+</section>
+
+<section id="resultados">
+
+    <section class="resultado">
+        <section>
+            <h4>Cantidad</h4>
+            <small>de propina / persona</small>
+        </section>
+        <p id="tip-amount">$0.00</p>
+    </section>
+
+    <section class="resultado">
+        <section>
+            <h4>Total</h4>
+            <small>/ persona</small>
+        </section>
+        <p id="total-amount">$0.00</p>
+    </section>
+
+    <button id="reset">REINICIO</button>
+
+</section>
+<script>
+const bill = document.getElementById("bill");
+const people = document.getElementById("people");
+const tipButtons = document.querySelectorAll("#tips button");
+const customTip = document.getElementById("custom-tip");
+const tipAmount = document.getElementById("tip-amount");
+const totalAmount = document.getElementById("total-amount");
+const resetBtn = document.getElementById("reset");
+const error = document.getElementById("error");
+
+let tipPercent = 0;
+
+function calcular() {
+    const billValue = parseFloat(bill.value) || 0;
+    const peopleValue = parseInt(people.value) || 0;
+
+    if (peopleValue <= 0) {
+        error.style.display = (billValue > 0) ? "inline" : "none";
+        tipAmount.textContent = "$0.00";
+        totalAmount.textContent = "$0.00";
+        return;
+    } else {
+        error.style.display = "none";
+    }
+
+    const tipTotal = billValue * (tipPercent / 100);
+    const tipPerPerson = tipTotal / peopleValue;
+    const totalPerPerson = (billValue + tipTotal) / peopleValue;
+
+    tipAmount.textContent = "$" + tipPerPerson.toFixed(2);
+    totalAmount.textContent = "$" + totalPerPerson.toFixed(2);
+}
+
+tipButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+        tipPercent = parseFloat(btn.dataset.tip);
+        customTip.value = ""; 
+        calcular();
+    });
+});
+
+customTip.addEventListener("input", () => {
+    tipPercent = parseFloat(customTip.value) || 0;
+    calcular();
+});
+
+bill.addEventListener("input", calcular);
+people.addEventListener("input", calcular);
+
+resetBtn.addEventListener("click", () => {
+    bill.value = "";
+    people.value = "";
+    customTip.value = "";
+    tipPercent = 0;
+    tipAmount.textContent = "$0.00";
+    totalAmount.textContent = "$0.00";
+    error.style.display = "none";
+});
+</script>
+
+</main>
+</body>
+</html>
